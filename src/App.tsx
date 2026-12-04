@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { X } from 'lucide-react';
@@ -11,15 +11,24 @@ import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { EventsPage } from './pages/EventsPage.tsx';
 import { EventDetailPage } from './pages/EventDetailPage.tsx';
-import { CheckoutPage } from './pages/CheckoutPage.tsx';
-import { TicketPassPage } from './pages/TicketPassPage.tsx';
-import { PassesPage } from './pages/PassesPage.tsx';
-import { HostEventPage } from './pages/HostEventPage.tsx';
-import { PricingPage } from './pages/PricingPage.tsx';
-import { TermsPage } from './pages/TermsPage.tsx';
-import { PrivacyPage } from './pages/PrivacyPage.tsx';
-import { AdminPage } from './pages/AdminPage.tsx';
 import { ErrorPage } from './pages/ErrorPage.tsx';
+
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage.tsx').then((m) => ({ default: m.CheckoutPage })));
+const TicketPassPage = lazy(() => import('./pages/TicketPassPage.tsx').then((m) => ({ default: m.TicketPassPage })));
+const PassesPage = lazy(() => import('./pages/PassesPage.tsx').then((m) => ({ default: m.PassesPage })));
+const HostEventPage = lazy(() => import('./pages/HostEventPage.tsx').then((m) => ({ default: m.HostEventPage })));
+const PricingPage = lazy(() => import('./pages/PricingPage.tsx').then((m) => ({ default: m.PricingPage })));
+const TermsPage = lazy(() => import('./pages/TermsPage.tsx').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage.tsx').then((m) => ({ default: m.PrivacyPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage.tsx').then((m) => ({ default: m.AdminPage })));
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading page">
+      <div className="h-8 w-8 animate-pulse rounded-full bg-[#e2e2e2]" />
+    </div>
+  );
+}
 
 function ScrollToTopOnRouteChange() {
   const { pathname, hash } = useLocation();
@@ -89,14 +98,14 @@ function AnimatedRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} />
-        <Route path="/checkout/:slug" element={<CheckoutPage />} />
-        <Route path="/tickets/:orderId" element={<TicketPassPage />} />
-        <Route path="/passes" element={<PassesPage />} />
-        <Route path="/host" element={<HostEventPage />} />
-        <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/terms" element={<TermsPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/checkout/:slug" element={<Suspense fallback={<PageLoader />}><CheckoutPage /></Suspense>} />
+        <Route path="/tickets/:orderId" element={<Suspense fallback={<PageLoader />}><TicketPassPage /></Suspense>} />
+        <Route path="/passes" element={<Suspense fallback={<PageLoader />}><PassesPage /></Suspense>} />
+        <Route path="/host" element={<Suspense fallback={<PageLoader />}><HostEventPage /></Suspense>} />
+        <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
+        <Route path="/terms" element={<Suspense fallback={<PageLoader />}><TermsPage /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><PrivacyPage /></Suspense>} />
+        <Route path="/admin" element={<Suspense fallback={<PageLoader />}><AdminPage /></Suspense>} />
         <Route path="/404" element={<ErrorPage code="404" />} />
         <Route path="/error/402" element={<ErrorPage code="402" />} />
         <Route path="/error/403" element={<ErrorPage code="403" />} />
